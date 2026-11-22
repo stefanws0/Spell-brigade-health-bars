@@ -15,6 +15,15 @@ public class HealthBarsRunner : MonoBehaviour
 
     public void Update()
     {
+        var now = Time.unscaledTime;
+        try
+        {
+            EnemyWatcher.Update(now);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("watcher", ex, now);
+        }
     }
 
     /// <summary>Marks a normal quit, so the next start can tell a crash from a clean exit.</summary>
