@@ -10,6 +10,9 @@ using UObject = UnityEngine.Object;
 /// <summary>
 /// The mod's own screen-space canvas with one small bar per damaged mini-boss. Bars are pooled: bar k is simply the
 /// k-th visible mini-boss this frame, so nothing is created or destroyed while fighting.
+///
+/// Look: with <c>Bar.GameStyle</c> on, each bar is a copy of the game's own player health bar (see
+/// <see cref="GameBarStyle"/>), scaled down. Until that bar exists, or with the option off, a plain bar is drawn.
 /// </summary>
 internal static class BarOverlay
 {
@@ -26,12 +29,19 @@ internal static class BarOverlay
     {
         public GameObject Root = null!;
         public RectTransform Rect = null!;
-        public RectTransform Fill = null!;
+
+        /// <summary>Plain bar: the red fill, whose right anchor is the health fraction.</summary>
+        public RectTransform? Fill;
+
+        /// <summary>Game-style bar: the copied slider, and its width before scaling.</summary>
+        public Slider? Slider;
+        public float NativeWidth;
         public bool Active;
     }
 
     private static readonly List<Bar> Pool = new();
     private static GameObject? _root;
+    private static bool _poolIsGameStyle;
 
     /// <summary>Called every frame by <see cref="HealthBarsRunner"/>, after <see cref="EnemyWatcher.Update"/>.</summary>
     public static void Render(List<TrackedEnemy> tracked, float now)
@@ -41,6 +51,9 @@ internal static class BarOverlay
         if (cam != null)
         {
             EnsureCanvas();
+            bool gameStyle = ModConfig.GameStyle.Value && GameBarStyle.TryFind(now);
+            if (gameStyle != _poolIsGameStyle) ClearPool(gameStyle);
+
             float sw = Screen.width, sh = Screen.height;
             float scale = BarRules.CanvasScale(sh);
             float w = ModConfig.BarWidth.Value, h = ModConfig.BarHeight.Value, lift = ModConfig.HeightOffset.Value;
@@ -74,9 +87,20 @@ internal static class BarOverlay
                     if (!BarRules.OnScreen(s.x, s.y, s.z, sw, sh)) continue;
 
                     var bar = BarAt(used++);
-                    bar.Rect.sizeDelta = new Vector2(w + 2f * Border, h + 2f * Border);
+                    float fill = BarRules.Fill(current, max);
                     bar.Rect.anchoredPosition = new Vector2(s.x * scale, s.y * scale);
-                    bar.Fill.anchorMax = new Vector2(BarRules.Fill(current, max), 1f);
+                    if (bar.Slider != null)
+                    {
+                        float k = bar.NativeWidth > 0f ? w / bar.NativeWidth : 1f;
+                        bar.Rect.localScale = new Vector3(k, k, 1f);
+                        bar.Slider.normalizedValue = fill;
+                    }
+                    else if (bar.Fill != null)
+                    {
+                        bar.Rect.sizeDelta = new Vector2(w + 2f * Border, h + 2f * Border);
+                        bar.Fill.anchorMax = new Vector2(fill, 1f);
+                    }
+
                     if (!bar.Active)
                     {
                         bar.Root.SetActive(true);
@@ -104,6 +128,7 @@ internal static class BarOverlay
         if (_root != null) return;
         ModLog.Step("BarOverlay: creating the canvas");
         Pool.Clear();
+        _poolIsGameStyle = false;
         _root = new GameObject("SpellBrigadeHealthBars");
         _root.layer = UiLayer;
         UObject.DontDestroyOnLoad(_root);
@@ -117,17 +142,45 @@ internal static class BarOverlay
         ModLog.Step("BarOverlay: canvas created");
     }
 
+    /// <summary>Throws the pooled bars away so the next ones are built in the other look.</summary>
+    private static void ClearPool(bool gameStyle)
+    {
+        for (int i = 0; i < Pool.Count; i++)
+        {
+            if (Pool[i].Root != null) UObject.Destroy(Pool[i].Root);
+        }
+
+        Pool.Clear();
+        _poolIsGameStyle = gameStyle;
+        ModLog.Info(gameStyle ? "Bars now use the game's own health bar look." : "Bars now use the plain look.");
+    }
+
     private static Bar BarAt(int index)
     {
-        while (Pool.Count <= index) Pool.Add(NewBar());
+        while (Pool.Count <= index) Pool.Add(_poolIsGameStyle ? NewGameBar() ?? NewPlainBar() : NewPlainBar());
         return Pool[index];
+    }
+
+    /// <summary>A copy of the game's player health bar, positioned by its bottom-centre.</summary>
+    private static Bar? NewGameBar()
+    {
+        var slider = GameBarStyle.Clone(_root!.transform);
+        if (slider == null) return null;
+        var rect = slider.GetComponent<RectTransform>();
+        float nativeWidth = rect.rect.width;
+        if (!(nativeWidth > 0f)) nativeWidth = rect.sizeDelta.x;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.zero;
+        rect.pivot = new Vector2(0.5f, 0f);
+        slider.gameObject.SetActive(false);
+        return new Bar { Root = slider.gameObject, Rect = rect, Slider = slider, NativeWidth = nativeWidth };
     }
 
     /// <summary>
     /// Dark backing rectangle, positioned from the canvas's bottom-left corner with its bottom-centre on the point;
     /// inside it a track inset by the border; inside that the red fill, whose right anchor is the health fraction.
     /// </summary>
-    private static Bar NewBar()
+    private static Bar NewPlainBar()
     {
         var back = NewImage("Bar", _root!.transform, BackColor);
         var rect = back.rectTransform;
