@@ -16,6 +16,9 @@ internal sealed class TrackedEnemy
 
     /// <summary>True once the bar has appeared; from then on it stays until the monster dies.</summary>
     public bool Shown;
+
+    /// <summary>When the overlay first saw this monster alive (unscaled time), 0 = not yet.</summary>
+    public float Since;
 }
 
 /// <summary>

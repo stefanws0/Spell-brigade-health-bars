@@ -15,6 +15,7 @@ internal static class BarOverlay
 {
     private const int UiLayer = 5;
     private const float Border = 1f;
+    private const float SpawnGraceSeconds = 0.5f;
     // Below the game's own HUD canvases, so menus and the HUD draw over the bars.
     private const int SortingOrder = -10;
 
@@ -48,9 +49,24 @@ internal static class BarOverlay
                 var t = tracked[i];
                 try
                 {
-                    if (t.Enemy == null || !t.Enemy.isActiveAndEnabled || t.Health == null) continue;
+                    if (t.Enemy == null || !t.Enemy.isActiveAndEnabled || t.Health == null)
+                    {
+                        // Dead or back in the game's object pool: a reused object must start without a bar.
+                        t.Shown = false;
+                        t.Since = 0f;
+                        continue;
+                    }
+
+                    if (t.Since <= 0f) t.Since = now;
                     float current = t.Health.CurrentHealth, max = t.Health.MaxHealth;
-                    if (!BarRules.ShouldShow(current, max, t.Shown)) continue;
+                    if (!BarRules.ShouldShow(current, max, t.Shown))
+                    {
+                        if (!(current > 0f)) t.Shown = false;
+                        continue;
+                    }
+
+                    // Just spawned: current and max health can arrive a moment apart, which looks like damage.
+                    if (!t.Shown && now - t.Since < SpawnGraceSeconds) continue;
                     t.Shown = true;
 
                     var world = t.Enemy.transform.position + Vector3.up * (t.Height + lift);
