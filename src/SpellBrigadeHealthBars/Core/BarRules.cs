@@ -1,0 +1,34 @@
+namespace SpellBrigadeHealthBars.Core;
+
+/// <summary>When a bar shows, how full it is, and where it may be drawn. Pure maths, no Unity.</summary>
+public static class BarRules
+{
+    /// <summary>The canvas is laid out as if the screen were this many pixels high.</summary>
+    public const float ReferenceHeight = 1080f;
+
+    /// <summary>
+    /// A bar appears on the first damage and then stays (even if the monster is healed back to full) until it dies.
+    /// </summary>
+    public static bool ShouldShow(float current, float max, bool wasShown)
+    {
+        if (!(max > 0f) || !(current > 0f)) return false;
+        return wasShown || current < max;
+    }
+
+    /// <summary>Health as a fraction 0..1. Anything unreadable counts as empty.</summary>
+    public static float Fill(float current, float max)
+    {
+        if (!(max > 0f) || float.IsNaN(current)) return 0f;
+        var f = current / max;
+        if (f < 0f) return 0f;
+        return f > 1f ? 1f : f;
+    }
+
+    /// <summary>True when a screen point (pixels, z = distance in front of the camera) is visible.</summary>
+    public static bool OnScreen(float x, float y, float z, float screenWidth, float screenHeight) =>
+        z > 0f && x >= 0f && x <= screenWidth && y >= 0f && y <= screenHeight;
+
+    /// <summary>Multiply a pixel coordinate by this to get canvas units.</summary>
+    public static float CanvasScale(float screenHeight) =>
+        screenHeight > 0f ? ReferenceHeight / screenHeight : 1f;
+}
