@@ -33,6 +33,15 @@ public class HealthBarsRunner : MonoBehaviour
         {
             ModLog.ErrorThrottled("overlay", ex, now);
         }
+
+        try
+        {
+            TestHotkeys.Update();
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("hotkeys", ex, now);
+        }
     }
 
     /// <summary>Marks a normal quit, so the next start can tell a crash from a clean exit.</summary>
