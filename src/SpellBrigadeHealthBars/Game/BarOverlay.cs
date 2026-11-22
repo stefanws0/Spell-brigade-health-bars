@@ -33,9 +33,10 @@ internal static class BarOverlay
         /// <summary>Plain bar: the red fill, whose right anchor is the health fraction.</summary>
         public RectTransform? Fill;
 
-        /// <summary>Game-style bar: the copied slider, and its width before scaling.</summary>
+        /// <summary>Game-style bar: the copied slider, its height before scaling, and the fill's right end piece.</summary>
         public Slider? Slider;
-        public float NativeWidth;
+        public float NativeHeight;
+        public GameObject? RightCap;
         public bool Active;
     }
 
@@ -91,9 +92,15 @@ internal static class BarOverlay
                     bar.Rect.anchoredPosition = new Vector2(s.x * scale, s.y * scale);
                     if (bar.Slider != null)
                     {
-                        float k = bar.NativeWidth > 0f ? w / bar.NativeWidth : 1f;
+                        // The game's bar art is 59 px high with stretchable middle: keep that height, set the width
+                        // that gives the wanted shape, then shrink the whole thing to the wanted height.
+                        float k = bar.NativeHeight > 0f ? h / bar.NativeHeight : 1f;
+                        bar.Rect.sizeDelta = new Vector2(w / k, bar.NativeHeight);
                         bar.Rect.localScale = new Vector3(k, k, 1f);
                         bar.Slider.normalizedValue = fill;
+                        // The fill's rounded right end only fits when the bar is full.
+                        bool full = fill >= 0.999f;
+                        if (bar.RightCap != null && bar.RightCap.activeSelf != full) bar.RightCap.SetActive(full);
                     }
                     else if (bar.Fill != null)
                     {
@@ -167,13 +174,18 @@ internal static class BarOverlay
         var slider = GameBarStyle.Clone(_root!.transform);
         if (slider == null) return null;
         var rect = slider.GetComponent<RectTransform>();
-        float nativeWidth = rect.rect.width;
-        if (!(nativeWidth > 0f)) nativeWidth = rect.sizeDelta.x;
+        float nativeHeight = rect.rect.height;
+        if (!(nativeHeight > 0f)) nativeHeight = 59f;
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.zero;
         rect.pivot = new Vector2(0.5f, 0f);
+        var cap = rect.Find("Fill Area/Fill/R");
         slider.gameObject.SetActive(false);
-        return new Bar { Root = slider.gameObject, Rect = rect, Slider = slider, NativeWidth = nativeWidth };
+        return new Bar
+        {
+            Root = slider.gameObject, Rect = rect, Slider = slider, NativeHeight = nativeHeight,
+            RightCap = cap != null ? cap.gameObject : null,
+        };
     }
 
     /// <summary>

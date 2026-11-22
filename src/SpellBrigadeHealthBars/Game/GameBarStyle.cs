@@ -64,6 +64,17 @@ internal static class GameBarStyle
                 return null;
             }
 
+            // Keep only the bar's own two parts. Anything else on the player's bar (text, corner pieces, things other
+            // mods hang on it) does not belong above a monster.
+            var root = go.transform;
+            for (int i = root.childCount - 1; i >= 0; i--)
+            {
+                var child = root.GetChild(i);
+                if (child.name == "Background" || child.name == "Fill Area") continue;
+                child.gameObject.SetActive(false);
+                UObject.Destroy(child.gameObject);
+            }
+
             slider.interactable = false;
             slider.transition = Selectable.Transition.None;
 

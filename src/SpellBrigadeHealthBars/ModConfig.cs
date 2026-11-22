@@ -20,10 +20,10 @@ internal static class ModConfig
     {
         Enabled = cfg.Bind("General", "Enabled", true,
             "Show a health bar above each mini-boss once it has taken damage. Can be switched off while playing.");
-        BarWidth = cfg.Bind("Bar", "Width", 90f,
+        BarWidth = cfg.Bind("Bar", "Width", 120f,
             new ConfigDescription("Bar width in pixels on a 1080p screen (scales with screen height).",
                 new AcceptableValueRange<float>(20f, 400f)));
-        BarHeight = cfg.Bind("Bar", "Height", 8f,
+        BarHeight = cfg.Bind("Bar", "Height", 16f,
             new ConfigDescription("Bar height in pixels on a 1080p screen (scales with screen height).",
                 new AcceptableValueRange<float>(2f, 40f)));
         HeightOffset = cfg.Bind("Bar", "HeightOffset", 0.5f,
@@ -39,8 +39,8 @@ internal static class ModConfig
         LogEnemyTypes = cfg.Bind("Debug", "LogEnemyTypes", false,
             "Write one line per enemy type the first time it is seen in a run: its type name and whether it gets a bar.");
         GameStyle = cfg.Bind("Bar", "GameStyle", true,
-            "Draw the bars in the look of the game's own health bar (border, rounding, colours). Bar.Width sets the " +
-            "size and Bar.Height is ignored. Off: a plain dark bar with a red fill.");
+            "Draw the bars in the look of the game's own health bar (border, rounding, colours). Bar.Width and Bar.Height set the " +
+            "size. Off: a plain dark bar with a red fill.");
         LogBarArt = cfg.Bind("Debug", "LogBarArt", false,
             "Write the images of the game's own health bars (sizes, colours, sprites) to the log once per session.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", false,
