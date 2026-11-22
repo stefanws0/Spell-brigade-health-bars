@@ -20,7 +20,7 @@ internal static class ModConfig
     {
         Enabled = cfg.Bind("General", "Enabled", true,
             "Show a health bar above each mini-boss once it has taken damage. Can be switched off while playing.");
-        BarWidth = cfg.Bind("Bar", "Width", 120f,
+        BarWidth = cfg.Bind("Bar", "Width", 100f,
             new ConfigDescription("Bar width in pixels on a 1080p screen (scales with screen height).",
                 new AcceptableValueRange<float>(20f, 400f)));
         BarHeight = cfg.Bind("Bar", "Height", 16f,

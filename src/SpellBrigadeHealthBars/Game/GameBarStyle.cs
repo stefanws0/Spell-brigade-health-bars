@@ -66,14 +66,7 @@ internal static class GameBarStyle
 
             // Keep only the bar's own two parts. Anything else on the player's bar (text, corner pieces, things other
             // mods hang on it) does not belong above a monster.
-            var root = go.transform;
-            for (int i = root.childCount - 1; i >= 0; i--)
-            {
-                var child = root.GetChild(i);
-                if (child.name == "Background" || child.name == "Fill Area") continue;
-                child.gameObject.SetActive(false);
-                UObject.Destroy(child.gameObject);
-            }
+            Prune(go.transform, "");
 
             slider.interactable = false;
             slider.transition = Selectable.Transition.None;
@@ -92,6 +85,33 @@ internal static class GameBarStyle
             ModLog.WarnOnce("clone", $"Could not copy the game's health bar; using the plain look. {ex.Message}");
             _template = null;
             return null;
+        }
+    }
+
+    /// <summary>The game's own parts of the bar, as paths below the slider. Everything else is removed from a copy.</summary>
+    private static readonly System.Collections.Generic.HashSet<string> OwnParts = new()
+    {
+        "Background", "Fill Area", "Fill Area/Fill", "Fill Area/Fill/L", "Fill Area/Fill/R",
+    };
+
+    /// <summary>
+    /// Removes everything below <paramref name="parent"/> that is not one of the bar's own parts: text, corner
+    /// pieces, and whatever other mods hang on the player's bar (at any depth).
+    /// </summary>
+    private static void Prune(Transform parent, string parentPath)
+    {
+        for (int i = parent.childCount - 1; i >= 0; i--)
+        {
+            var child = parent.GetChild(i);
+            var path = parentPath.Length == 0 ? child.name : parentPath + "/" + child.name;
+            if (OwnParts.Contains(path))
+            {
+                Prune(child, path);
+                continue;
+            }
+
+            child.gameObject.SetActive(false);
+            UObject.Destroy(child.gameObject);
         }
     }
 
