@@ -1,0 +1,9 @@
+{
+  "name": "Health_Bars",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/stefanws0/Spell-brigade-health-bars",
+  "description": "Mini-bosses get a health bar above their head once they take damage, in the look of the game's own health bar.",
+  "dependencies": [
+    "BepInEx-BepInExPack_IL2CPP-6.0.788"
+  ]
+}
