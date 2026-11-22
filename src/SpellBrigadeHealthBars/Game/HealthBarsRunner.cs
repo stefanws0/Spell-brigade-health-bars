@@ -24,6 +24,15 @@ public class HealthBarsRunner : MonoBehaviour
         {
             ModLog.ErrorThrottled("watcher", ex, now);
         }
+
+        try
+        {
+            BarOverlay.Render(EnemyWatcher.Tracked, now);
+        }
+        catch (Exception ex)
+        {
+            ModLog.ErrorThrottled("overlay", ex, now);
+        }
     }
 
     /// <summary>Marks a normal quit, so the next start can tell a crash from a clean exit.</summary>
