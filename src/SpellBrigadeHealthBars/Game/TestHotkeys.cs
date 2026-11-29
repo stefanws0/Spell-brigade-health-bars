@@ -5,7 +5,8 @@ using UObject = UnityEngine.Object;
 
 /// <summary>
 /// Test hotkey (config <c>Debug.TestHotkeys</c>), read every frame: Ctrl+B spawns one of the run's elite enemies
-/// through the game's own <c>EnemySpawner.SpawnEliteEnemy</c>. Each press takes the next elite in the run's list.
+/// through the game's own <c>RunManager.SpawnEliteEnemy</c> (game 1.3+: elite configurations are weighted pools, and
+/// <c>EnemySpawner.SpawnEliteEnemy</c> now also wants the prefab). Each press takes the next elite in the run's list.
 /// Host only, and only inside a run.
 /// </summary>
 internal static class TestHotkeys
@@ -52,7 +53,7 @@ internal static class TestHotkeys
 
         var elites = ElitesOf(rm.Configuration) ?? ElitesOf(rm.verdantMeadowsConfiguration)
             ?? ElitesOf(rm.frozenAncientsConfiguration) ?? ElitesOf(rm.pyrestormPitConfiguration)
-            ?? ElitesOf(rm.astralPlanesConfiguration);
+            ?? ElitesOf(rm.astralPlanesConfiguration) ?? ElitesOf(rm.swampConfiguration);
         if (elites == null)
         {
             ModLog.Info("Ctrl+B: this run lists no elite enemies.");
@@ -67,8 +68,8 @@ internal static class TestHotkeys
             return;
         }
 
-        ModLog.Step("Ctrl+B: EnemySpawner.SpawnEliteEnemy");
-        spawner.SpawnEliteEnemy(elite);
+        ModLog.Step("Ctrl+B: RunManager.SpawnEliteEnemy");
+        rm.SpawnEliteEnemy(elite);
         ModLog.Step("Ctrl+B: SpawnEliteEnemy done");
         ModLog.Info($"Ctrl+B: spawned elite {index + 1} of {elites.Count}.");
     }

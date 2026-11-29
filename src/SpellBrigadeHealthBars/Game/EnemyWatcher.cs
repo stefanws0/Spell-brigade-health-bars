@@ -83,6 +83,7 @@ internal static class EnemyWatcher
         AddElites(rm.frozenAncientsConfiguration);
         AddElites(rm.pyrestormPitConfiguration);
         AddElites(rm.astralPlanesConfiguration);
+        AddElites(rm.swampConfiguration);
         _extraNames = ExtraTypesParser.Parse(ModConfig.ExtraTypes.Value);
         foreach (var name in _extraNames)
         {
@@ -104,18 +105,23 @@ internal static class EnemyWatcher
             {
                 var e = elites[i];
                 if (e == null) continue;
-                var weighted = e.weightedEnemies;
-                if (weighted == null) continue;
-                for (int j = 0; j < weighted.Count; j++)
-                {
-                    var w = weighted[j];
-                    if (w != null) EliteTypes.Add((int)w.Enemy);
-                }
+                AddWeighted(e.weightedEnemies);
+                AddWeighted(e.weightedEnemiesAfterFirstCycle); // Endless: elites that only join after the first cycle
             }
         }
         catch (Exception ex)
         {
             ModLog.WarnOnce("elites", $"Could not read the run's elite enemy types: {ex.Message}");
+        }
+    }
+
+    private static void AddWeighted(Il2CppSystem.Collections.Generic.List<EliteEnemyConfiguration.WeightedEnemy>? weighted)
+    {
+        if (weighted == null) return;
+        for (int j = 0; j < weighted.Count; j++)
+        {
+            var w = weighted[j];
+            if (w != null) EliteTypes.Add((int)w.Enemy);
         }
     }
 
