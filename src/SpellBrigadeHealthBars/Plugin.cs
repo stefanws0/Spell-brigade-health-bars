@@ -10,7 +10,7 @@ public class Plugin : BasePlugin
 {
     public const string Guid = "com.stefanws0.spellbrigadehealthbars";
     public const string Name = "SpellBrigadeHealthBars";
-    public const string Version = "0.1.0";
+    public const string Version = "0.1.2";
 
     public override void Load()
     {
