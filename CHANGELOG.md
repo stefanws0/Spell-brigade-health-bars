@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Fix errors in the log (FrenzyMarker) each time a monster's bar was made: the copy of the game's health bar is now stripped of game scripts before it is switched on.
+
 ## 0.1.1
 
 - Game 1.3: elites of the new realm, The Sinking Murk, and Endless-only elites (those that join after the first cycle) now get bars too.

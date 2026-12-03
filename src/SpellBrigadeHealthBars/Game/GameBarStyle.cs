@@ -55,18 +55,29 @@ internal static class GameBarStyle
         if (_template == null) return null;
         try
         {
-            var go = UObject.Instantiate(_template.gameObject, parent, false);
+            // Copied under a switched-off holder, so nothing on the copy wakes up before it is stripped: the player's
+            // bar carries game scripts (the Frenzy marker) that throw when they wake outside the game's own setup.
+            if (_holder == null)
+            {
+                _holder = new GameObject("SpellBrigadeHealthBars.CopyHolder");
+                _holder.SetActive(false);
+                UObject.DontDestroyOnLoad(_holder);
+            }
+
+            var go = UObject.Instantiate(_template.gameObject, _holder.transform, false);
             go.name = "Bar";
             var slider = go.GetComponent<Slider>();
             if (slider == null)
             {
-                UObject.Destroy(go);
+                UObject.DestroyImmediate(go);
                 return null;
             }
 
             // Keep only the bar's own two parts. Anything else on the player's bar (text, corner pieces, things other
             // mods hang on it) does not belong above a monster.
             Prune(go.transform, "");
+            StripScripts(go);
+            go.transform.SetParent(parent, false);
 
             slider.interactable = false;
             slider.transition = Selectable.Transition.None;
@@ -85,6 +96,22 @@ internal static class GameBarStyle
             ModLog.WarnOnce("clone", $"Could not copy the game's health bar; using the plain look. {ex.Message}");
             _template = null;
             return null;
+        }
+    }
+
+    private static GameObject? _holder;
+
+    /// <summary>Removes every script on the copy that is not Unity's own (UI, text, animation): game and mod scripts.</summary>
+    private static void StripScripts(GameObject go)
+    {
+        var scripts = go.GetComponentsInChildren<MonoBehaviour>(true);
+        for (int i = 0; i < scripts.Length; i++)
+        {
+            var script = scripts[i];
+            if (script == null) continue;
+            string ns = script.GetIl2CppType().Namespace ?? "";
+            if (ns.StartsWith("UnityEngine", StringComparison.Ordinal) || ns.StartsWith("TMPro", StringComparison.Ordinal)) continue;
+            UObject.DestroyImmediate(script);
         }
     }
 
@@ -110,8 +137,7 @@ internal static class GameBarStyle
                 continue;
             }
 
-            child.gameObject.SetActive(false);
-            UObject.Destroy(child.gameObject);
+            UObject.DestroyImmediate(child.gameObject); // at once: a delayed destroy would still let it wake
         }
     }
 
