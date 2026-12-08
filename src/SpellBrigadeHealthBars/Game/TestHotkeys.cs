@@ -27,7 +27,7 @@ internal static class TestHotkeys
         if (keyboard.bKey.wasPressedThisFrame) SpawnElite();
     }
 
-    private static void SpawnElite()
+    internal static void SpawnElite()
     {
         var rm = RunManager.Instance;
         if (rm == null)
