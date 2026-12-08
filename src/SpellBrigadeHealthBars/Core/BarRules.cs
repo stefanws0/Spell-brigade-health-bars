@@ -49,4 +49,15 @@ public static class BarRules
         var next = trail - TrailSpeed * dt;
         return next < fill ? fill : next;
     }
+
+    /// <summary>How long a new bar's arrival punch lasts.</summary>
+    public const float PopSeconds = 0.2f;
+
+    /// <summary>Size factor of a bar that appeared <paramref name="age"/> seconds ago: 1.35 at first, easing to 1.</summary>
+    public static float Pop(float age)
+    {
+        if (!(age >= 0f) || age >= PopSeconds) return 1f;
+        var u = 1f - age / PopSeconds;
+        return 1f + 0.35f * u * u;
+    }
 }

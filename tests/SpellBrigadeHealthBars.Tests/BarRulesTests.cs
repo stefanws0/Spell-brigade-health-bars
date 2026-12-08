@@ -70,4 +70,13 @@ public class BarRulesTests
         Assert.Equal(0.7f, BarRules.Trail(0.4f, 0.7f, 1f, 0.1f));
         Assert.Equal(0.6f, BarRules.Trail(float.NaN, 0.6f, 0f, 0.1f));
     }
+
+    [Fact]
+    public void Pop_starts_big_and_settles_at_one()
+    {
+        Assert.Equal(1.35f, BarRules.Pop(0f), 3);
+        Assert.True(BarRules.Pop(0.1f) > 1f && BarRules.Pop(0.1f) < 1.35f);
+        Assert.Equal(1f, BarRules.Pop(BarRules.PopSeconds));
+        Assert.Equal(1f, BarRules.Pop(5f));
+    }
 }

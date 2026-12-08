@@ -93,6 +93,7 @@ internal static class BarOverlay
 
                     // Just spawned: current and max health can arrive a moment apart, which looks like damage.
                     if (!t.Shown && now - t.Since < SpawnGraceSeconds) continue;
+                    if (!t.Shown) t.ShownAt = now;
                     t.Shown = true;
 
                     var world = t.Enemy.transform.position + Vector3.up * (t.Height + lift);
@@ -125,7 +126,8 @@ internal static class BarOverlay
                         // that gives the wanted shape, then shrink the whole thing to the wanted height.
                         float k = bar.NativeHeight > 0f ? h / bar.NativeHeight : 1f;
                         bar.Rect.sizeDelta = new Vector2(w / k, bar.NativeHeight);
-                        bar.Rect.localScale = new Vector3(k, k, 1f);
+                        float pop = BarRules.Pop(now - t.ShownAt);
+                        bar.Rect.localScale = new Vector3(k * pop, k * pop, 1f);
                         bar.Slider.normalizedValue = fill;
                         // The fill's rounded right end only fits when the bar is full.
                         bool full = fill >= 0.999f;
@@ -134,6 +136,8 @@ internal static class BarOverlay
                     else if (bar.Fill != null)
                     {
                         bar.Rect.sizeDelta = new Vector2(w + 2f * Border, h + 2f * Border);
+                        float pop = BarRules.Pop(now - t.ShownAt);
+                        bar.Rect.localScale = new Vector3(pop, pop, 1f);
                         bar.Fill.anchorMax = new Vector2(fill, 1f);
                     }
 

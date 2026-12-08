@@ -3,6 +3,7 @@
 ## 0.1.3
 
 - Each hit on a mini-boss now leaves a pale piece on its bar that drains away a moment later, so you can see how much the hit took. Setting: Bar.DamageTrail.
+- A new bar arrives with a small pop instead of just appearing.
 
 ## 0.1.2
 
