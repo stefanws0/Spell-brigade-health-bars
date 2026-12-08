@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3
+
+- Each hit on a mini-boss now leaves a pale piece on its bar that drains away a moment later, so you can see how much the hit took. Setting: Bar.DamageTrail.
+
 ## 0.1.2
 
 - Fix errors in the log (FrenzyMarker) each time a monster's bar was made: the copy of the game's health bar is now stripped of game scripts before it is switched on.

@@ -24,6 +24,13 @@ internal static class BarOverlay
 
     private static readonly Color BackColor = new(0.06f, 0.06f, 0.07f, 0.85f);
     private static readonly Color FillColor = new(0.86f, 0.16f, 0.16f, 1f);
+    private static readonly Color TrailColor = new(1f, 0.93f, 0.72f, 0.95f);
+
+    /// <summary>Self-test: the widest trail piece drawn (trail minus fill, in bar lengths) and how many bars were drawn last frame.</summary>
+    public static float WidestTrail { get; private set; }
+    public static int BarsDrawn { get; private set; }
+    public static bool GameStyleInUse => _poolIsGameStyle;
+    public static void ResetWidestTrail() => WidestTrail = 0f;
 
     private sealed class Bar
     {
@@ -37,6 +44,9 @@ internal static class BarOverlay
         public Slider? Slider;
         public float NativeHeight;
         public GameObject? RightCap;
+
+        /// <summary>The pale damage trail behind the fill (either look); its right anchor is where the trail ends.</summary>
+        public RectTransform? Trail;
         public bool Active;
     }
 
@@ -68,6 +78,8 @@ internal static class BarOverlay
                         // Dead or back in the game's object pool: a reused object must start without a bar.
                         t.Shown = false;
                         t.Since = 0f;
+                        t.LastFill = -1f;
+                        t.Trail = -1f;
                         continue;
                     }
 
@@ -89,6 +101,23 @@ internal static class BarOverlay
 
                     var bar = BarAt(used++);
                     float fill = BarRules.Fill(current, max);
+                    float trail = fill;
+                    if (ModConfig.DamageTrail.Value)
+                    {
+                        if (t.LastFill >= 0f && fill < t.LastFill - 0.0005f) t.TrailHoldUntil = now + BarRules.TrailHoldSeconds;
+                        if (t.Trail < 0f) t.Trail = fill;
+                        t.Trail = trail = BarRules.Trail(t.Trail, fill, t.TrailHoldUntil - now, Time.unscaledDeltaTime);
+                        if (trail - fill > WidestTrail) WidestTrail = trail - fill;
+                    }
+
+                    t.LastFill = fill;
+                    if (bar.Trail != null)
+                    {
+                        bool show = trail > fill + 0.001f;
+                        if (bar.Trail.gameObject.activeSelf != show) bar.Trail.gameObject.SetActive(show);
+                        if (show) bar.Trail.anchorMax = new Vector2(trail, 1f);
+                    }
+
                     bar.Rect.anchoredPosition = new Vector2(s.x * scale, s.y * scale);
                     if (bar.Slider != null)
                     {
@@ -121,6 +150,7 @@ internal static class BarOverlay
             }
         }
 
+        BarsDrawn = used;
         for (int i = used; i < Pool.Count; i++)
         {
             var bar = Pool[i];
@@ -180,11 +210,36 @@ internal static class BarOverlay
         rect.anchorMax = Vector2.zero;
         rect.pivot = new Vector2(0.5f, 0f);
         var cap = rect.Find("Fill Area/Fill/R");
+        RectTransform? trail = null;
+        try
+        {
+            // The trail sits in the fill's own area, drawn before (so behind) the fill: only the piece past the
+            // fill's end shows. A plain pale block, inset like the fill.
+            var fillRect = slider.fillRect;
+            var area = fillRect != null ? fillRect.parent : null;
+            if (area != null)
+            {
+                var img = NewImage("Trail", area, TrailColor);
+                trail = img.rectTransform;
+                trail.SetSiblingIndex(0);
+                trail.anchorMin = Vector2.zero;
+                trail.anchorMax = Vector2.one;
+                // the fill art has a few clear rows above and below its band; the trail keeps to the band
+                trail.offsetMin = new Vector2(0f, 4f);
+                trail.offsetMax = new Vector2(0f, -4f);
+                img.gameObject.SetActive(false);
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLog.WarnOnce("trail", $"Could not add the damage trail to the game-style bar. {ex.Message}");
+        }
+
         slider.gameObject.SetActive(false);
         return new Bar
         {
             Root = slider.gameObject, Rect = rect, Slider = slider, NativeHeight = nativeHeight,
-            RightCap = cap != null ? cap.gameObject : null,
+            RightCap = cap != null ? cap.gameObject : null, Trail = trail,
         };
     }
 
@@ -206,6 +261,13 @@ internal static class BarOverlay
         track.offsetMin = new Vector2(Border, Border);
         track.offsetMax = new Vector2(-Border, -Border);
 
+        var trail = NewImage("Trail", track, TrailColor).rectTransform;
+        trail.anchorMin = Vector2.zero;
+        trail.anchorMax = Vector2.one;
+        trail.offsetMin = Vector2.zero;
+        trail.offsetMax = Vector2.zero;
+        trail.gameObject.SetActive(false);
+
         var fill = NewImage("Fill", track, FillColor).rectTransform;
         fill.anchorMin = Vector2.zero;
         fill.anchorMax = Vector2.one;
@@ -213,7 +275,7 @@ internal static class BarOverlay
         fill.offsetMax = Vector2.zero;
 
         back.gameObject.SetActive(false);
-        return new Bar { Root = back.gameObject, Rect = rect, Fill = fill };
+        return new Bar { Root = back.gameObject, Rect = rect, Fill = fill, Trail = trail };
     }
 
     private static RectTransform NewRect(string name, Transform parent)

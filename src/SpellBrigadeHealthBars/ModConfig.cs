@@ -15,6 +15,7 @@ internal static class ModConfig
     public static ConfigEntry<bool> TestHotkeys = null!;
     public static ConfigEntry<bool> GameStyle = null!;
     public static ConfigEntry<bool> LogBarArt = null!;
+    public static ConfigEntry<bool> DamageTrail = null!;
 
     public static void Init(ConfigFile cfg)
     {
@@ -41,6 +42,8 @@ internal static class ModConfig
         GameStyle = cfg.Bind("Bar", "GameStyle", true,
             "Draw the bars in the look of the game's own health bar (border, rounding, colours). Bar.Width and Bar.Height set the " +
             "size. Off: a plain dark bar with a red fill.");
+        DamageTrail = cfg.Bind("Bar", "DamageTrail", true,
+            "Each hit leaves a pale piece on the bar that drains away a moment later, so you see how much the hit took.");
         LogBarArt = cfg.Bind("Debug", "LogBarArt", false,
             "Write the images of the game's own health bars (sizes, colours, sprites) to the log once per session.");
         TestHotkeys = cfg.Bind("Debug", "TestHotkeys", false,

@@ -19,6 +19,13 @@ internal sealed class TrackedEnemy
 
     /// <summary>When the overlay first saw this monster alive (unscaled time), 0 = not yet.</summary>
     public float Since;
+
+    /// <summary>The fill last drawn (0..1), -1 = bar not drawn yet.</summary>
+    public float LastFill = -1f;
+
+    /// <summary>Where the pale damage trail ends (0..1), and until when it stands still (unscaled time).</summary>
+    public float Trail = -1f;
+    public float TrailHoldUntil;
 }
 
 /// <summary>

@@ -55,4 +55,19 @@ public class BarRulesTests
     [InlineData(0f, 1f)]
     public void CanvasScale_maps_pixels_to_a_1080_high_canvas(float screenHeight, float expected) =>
         Assert.Equal(expected, BarRules.CanvasScale(screenHeight), 3);
+
+    [Fact]
+    public void Trail_stands_still_during_the_hold_then_drains_to_the_fill()
+    {
+        Assert.Equal(0.8f, BarRules.Trail(0.8f, 0.5f, 0.2f, 0.1f));
+        Assert.Equal(0.8f - BarRules.TrailSpeed * 0.1f, BarRules.Trail(0.8f, 0.5f, 0f, 0.1f), 4);
+        Assert.Equal(0.5f, BarRules.Trail(0.52f, 0.5f, 0f, 0.1f));
+    }
+
+    [Fact]
+    public void Trail_never_lags_behind_a_heal_and_starts_at_the_fill()
+    {
+        Assert.Equal(0.7f, BarRules.Trail(0.4f, 0.7f, 1f, 0.1f));
+        Assert.Equal(0.6f, BarRules.Trail(float.NaN, 0.6f, 0f, 0.1f));
+    }
 }

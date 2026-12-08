@@ -31,4 +31,22 @@ public static class BarRules
     /// <summary>Multiply a pixel coordinate by this to get canvas units.</summary>
     public static float CanvasScale(float screenHeight) =>
         screenHeight > 0f ? ReferenceHeight / screenHeight : 1f;
+
+    /// <summary>How long the pale "damage just taken" piece stands still before it starts to shrink.</summary>
+    public const float TrailHoldSeconds = 0.3f;
+
+    /// <summary>How fast the pale piece shrinks after the hold, in bar lengths per second.</summary>
+    public const float TrailSpeed = 0.9f;
+
+    /// <summary>
+    /// The pale trail behind the fill: where it ends this frame. It never is behind the fill (a heal pulls it along),
+    /// stands still while <paramref name="holdLeft"/> is above zero and then shrinks towards the fill.
+    /// </summary>
+    public static float Trail(float trail, float fill, float holdLeft, float dt)
+    {
+        if (float.IsNaN(trail) || trail < fill) return fill;
+        if (holdLeft > 0f || !(dt > 0f)) return trail > 1f ? 1f : trail;
+        var next = trail - TrailSpeed * dt;
+        return next < fill ? fill : next;
+    }
 }
