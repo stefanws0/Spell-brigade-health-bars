@@ -71,6 +71,9 @@ internal static class KitSelfTest
         // a first small hit makes the bar appear
         hit.Damage = max * 0.05f;
         t.Health.TakeDamage(max * 0.05f, hit, false);
+        float appear = Time.realtimeSinceStartup + 2f;
+        yield return (Func<bool>)(() => t.Shown || Time.realtimeSinceStartup > appear);
+        Capture("bar-pop");
         yield return 0.6f;
         Check(t.Shown && BarOverlay.BarsDrawn > 0, $"the bar appears after the first hit ({BarOverlay.BarsDrawn} drawn, game look: {BarOverlay.GameStyleInUse})");
         yield return 1.5f; // any trail from other damage has drained

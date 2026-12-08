@@ -26,6 +26,9 @@ internal sealed class TrackedEnemy
     /// <summary>Where the pale damage trail ends (0..1), and until when it stands still (unscaled time).</summary>
     public float Trail = -1f;
     public float TrailHoldUntil;
+
+    /// <summary>When the bar appeared (unscaled time), for its arrival punch.</summary>
+    public float ShownAt;
 }
 
 /// <summary>
