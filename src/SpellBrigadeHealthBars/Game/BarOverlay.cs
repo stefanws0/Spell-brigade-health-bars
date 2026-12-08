@@ -224,8 +224,9 @@ internal static class BarOverlay
                 trail.SetSiblingIndex(0);
                 trail.anchorMin = Vector2.zero;
                 trail.anchorMax = Vector2.one;
-                trail.offsetMin = Vector2.zero;
-                trail.offsetMax = Vector2.zero;
+                // the fill art has a few clear rows above and below its band; the trail keeps to the band
+                trail.offsetMin = new Vector2(0f, 4f);
+                trail.offsetMax = new Vector2(0f, -4f);
                 img.gameObject.SetActive(false);
             }
         }
